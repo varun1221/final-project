@@ -3,9 +3,11 @@ use crate::ray::Ray;
 use crate::shape::{Hit, Shape};
 use glam::Vec3;
 
-// a point light
+// a rectangle light
 pub struct Light {
-    pub position: Vec3,   
+    pub position: Vec3,   // one corner
+    pub edge_u: Vec3,     // first side
+    pub edge_v: Vec3,     // second side
     pub intensity: Color,
 }
 
@@ -14,6 +16,7 @@ pub struct Scene {
     pub lights: Vec<Light>,
     pub ambient: Color, 
     pub background: Color,
+    pub shadow_n: u32,    // n x n shadow rays per area light
 }
 
 impl Scene {

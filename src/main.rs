@@ -78,25 +78,25 @@ fn render_blender_scene() {
 
     //3 meshes and 3 lights
     let shapes: Vec<Box<dyn Shape>> = vec![Box::new(vase), Box::new(table), Box::new(backdrop)];
-    let scene = Scene {
+    let mut scene = Scene {
         shapes,
         lights: vec![
-            Light { position: vec3( 3.2, 5.1, 4.4), intensity: vec3(0.6, 0.6, 0.6) },    // main
-            Light { position: vec3(-4.3, 2.8, 3.1), intensity: vec3(0.25, 0.25, 0.3) },  // fill
-            Light { position: vec3( 0.4, 6.3, 1.2), intensity: vec3(0.2, 0.2, 0.2) },    // top
+            Light { position: vec3( 2.45, 5.1, 3.65), edge_u: vec3(1.5, 0.0, 0.0), edge_v: vec3(0.0, 0.0, 1.5), intensity: vec3(0.6, 0.6, 0.6) },    // main (area)
+            Light { position: vec3(-4.3, 2.8, 3.1), edge_u: Vec3::ZERO, edge_v: Vec3::ZERO, intensity: vec3(0.25, 0.25, 0.3) },  // fill
+            Light { position: vec3( 0.4, 6.3, 1.2), edge_u: Vec3::ZERO, edge_v: Vec3::ZERO, intensity: vec3(0.2, 0.2, 0.2) },    // top
         ],
         ambient: vec3(0.07, 0.07, 0.07),
         background: vec3(0.1, 0.1, 0.12),
+        shadow_n: 1,
     };
 
     // every camera looks at the vase
     let target = vec3(0.0, 1.5, 0.0);
 
-    // before / after anti-aliasing, same camera
+    //testing
     let eye = vec3(0.0, 2.2, 5.5);
-    save_image(&scene, eye, target, "renders/1.png", 1); // 1 sample per pixel
-    save_image(&scene, eye, target, "renders/4.png", 2); //4 
-    save_image(&scene, eye, target, "renders/16.png", 4); //16 
+    scene.shadow_n = 4;
+    save_image(&scene, eye, target, "renders/testing.png", 2);
 }
 
 fn main() {
