@@ -36,11 +36,10 @@ fn floor(gray: f32) -> Box<dyn Shape> {
     Box::new(Plane::new(vec3(0.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), mat(gray, gray, gray, 0.0, 1.0)))
 }
 
-// render a scene from one camera and save it
-fn save_image(scene: &Scene, eye: Vec3, target: Vec3, path: &str) {
+fn save_image(scene: &Scene, eye: Vec3, target: Vec3, path: &str, n: u32) {
     let mut film = Film::new(1024, 768);
     let cam = Camera::new(eye, target, Vec3::Y, 60.0, film.aspect());
-    render(scene, &cam, &mut film);
+    render(scene, &cam, &mut film, n);
     film.save(path);
     println!("saved {path}");
 }
@@ -63,102 +62,6 @@ fn pyramid(m: Material) -> PolyMesh {
         normal_indices: vec![],
         material: m,
     }
-}
-
-
-// the 4 triangles standing up and facing the camera
-// normals tilt outward so the flat triangles shade smoothly
-fn four_triangles(offset: Vec3, m: Material) -> PolyMesh {
-    let mut vertices = vec![
-        vec3(0.0, 0.0, 0.0),
-        vec3(2.0, 0.0, 0.0),
-        vec3(4.0, 0.0, 0.0),
-        vec3(1.0, 1.8, 0.0),
-        vec3(3.0, 1.8, 0.0),
-        vec3(2.0, 3.6, 0.0),
-    ];
-    for i in 0..vertices.len() {
-        vertices[i] = vertices[i] + offset;
-    }
-
-    // one normal per vertex, tilted away from the middle
-    let normals = vec![
-        vec3(-0.5, -0.35, 0.8),
-        vec3( 0.0, -0.45, 0.9),
-        vec3( 0.5, -0.35, 0.8),
-        vec3(-0.45, 0.2, 0.87),
-        vec3( 0.45, 0.2, 0.87),
-        vec3( 0.0,  0.5, 0.87),
-    ];
-
-    let triangles = vec![[0, 1, 3], [1, 4, 3], [1, 2, 4], [3, 4, 5]];
-
-    // each vertex uses its own normal, so normal_indices = triangles
-    PolyMesh { vertices, normal_indices: triangles.clone(), triangles, normals, material: m }
-}
-
-
-// hardcoded meshes, a pyramid (hard edges) and 4 triangles with smooth edges
-fn render_mesh_tests() {
-    let sky = vec3(0.42, 0.52, 0.68);
-    let ambient = vec3(0.07, 0.07, 0.07);
-
-    //pyramid with hard edges
-    let shapes: Vec<Box<dyn Shape>> = vec![
-        floor(0.58),
-        Box::new(pyramid(mat(0.82, 0.47, 0.22, 0.3, 22.0))),
-    ];
-    let scene = Scene {
-        shapes,
-        lights: vec![
-            Light { position: vec3( 4.3, 6.4, 2.8), intensity: vec3(0.75, 0.75, 0.75) }, // main
-            Light { position: vec3(-5.2, 3.7, 1.9), intensity: vec3(0.28, 0.28, 0.28) }, // fill
-        ],
-        ambient,
-        background: sky,
-    };
-    save_image(&scene, vec3(2.7, 2.3, 4.6), vec3(0.1, 0.55, 0.0), "pyramid.png");
-
-    //4 connected triangles with smooth edges
-    let blue = mat(0.22, 0.43, 0.78, 0.55, 38.0);
-    let shapes: Vec<Box<dyn Shape>> = vec![
-        floor(0.58),
-        Box::new(four_triangles(vec3(-2.0, 0.0, 0.0), blue)),
-    ];
-    let scene = Scene {
-        shapes,
-        lights: vec![
-            Light { position: vec3(-2.8, 4.6, 6.3), intensity: vec3(0.8, 0.8, 0.8) },    // main
-            Light { position: vec3( 5.1, 2.4, 4.2), intensity: vec3(0.25, 0.25, 0.25) }, // fill
-        ],
-        ambient,
-        background: sky, 
-    };
-    save_image(&scene, vec3(0.2, 1.9, 5.4), vec3(0.0, 1.6, 0.0), "smooth_triangles.png");
-}
-
-    // read a public domain .obj file and render it
-fn render_obj_model() {
-    //read the obj fil into text, then Polymesh
-    let text = std::fs::read_to_string("model.obj").unwrap();
-    let model = load_obj(&text, mat(0.74, 0.58, 0.43, 0.4, 28.0));
-
-    // scene is floor and model
-    let shapes: Vec<Box<dyn Shape>> = vec![
-        Box::new(Plane::new(vec3(0.0, -0.5, 0.0), vec3(0.0, 1.0, 0.0), mat(0.58, 0.58, 0.58, 0.0, 1.0))), // floor under spot
-        Box::new(model),
-    ];
-    let scene = Scene {
-        shapes,
-        lights: vec![
-            Light { position: vec3( 4.1, 6.2, 5.3), intensity: vec3(0.75, 0.75, 0.75) }, // main
-            Light { position: vec3(-5.4, 3.8, 2.6), intensity: vec3(0.28, 0.28, 0.28) }, // fill
-        ],
-        ambient: vec3(0.07, 0.07, 0.07),
-        background: vec3(0.42, 0.52, 0.68),
-    };
-    // camera in front and above the model
-    save_image(&scene, vec3(1.3, 1.9, 4.7), vec3(0.0, 0.6, 0.0), "obj_model.png");
 }
 
 // render scene from 3 camera angles
@@ -189,10 +92,11 @@ fn render_blender_scene() {
     // every camera looks at the vase
     let target = vec3(0.0, 1.5, 0.0);
 
-    // 3 camera angles
-    save_image(&scene, vec3( 0.0, 2.2, 5.5), target, "scene_front.png"); // front
-    save_image(&scene, vec3(-3.8, 2.6, 4.2), target, "scene_left.png");  // front left
-    save_image(&scene, vec3( 3.9, 1.9, 4.4), target, "scene_right.png"); // front right
+    // before / after anti-aliasing, same camera
+    let eye = vec3(0.0, 2.2, 5.5);
+    save_image(&scene, eye, target, "renders/1.png", 1); // 1 sample per pixel
+    save_image(&scene, eye, target, "renders/4.png", 2); //4 
+    save_image(&scene, eye, target, "renders/16.png", 4); //16 
 }
 
 fn main() {
