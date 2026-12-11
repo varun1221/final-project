@@ -52,7 +52,7 @@ fn save_image(scene: &Scene, eye: Vec3, target: Vec3, path: &str, n: u32, apertu
     println!("saved {path} in {:.1?}", start.elapsed());
 }
 
-// spheres on a floor in front of a wall (like the handout's left image)
+// spheres on a floor in front of a wall
 // light_size 0 = point light, ball_speed 0 = blue ball stays still
 fn studio_scene(light_size: f32, ball_speed: f32) -> Scene {
     let blue_ball = Sphere::new(vec3(1.0, 0.3, 1.2), 0.3, mat(0.2, 0.4, 0.9, 0.5, 40.0));
@@ -80,7 +80,7 @@ fn studio_scene(light_size: f32, ball_speed: f32) -> Scene {
     }
 }
 
-// a row of colored spheres going back (like the handout's right image)
+// a row of colored spheres going back
 fn row_scene() -> Scene {
     let colors = [
         vec3(0.9, 0.15, 0.1),  // red
@@ -115,7 +115,6 @@ fn row_scene() -> Scene {
     }
 }
 
-// every image the handout asks for
 fn render_final_images() {
     // studio camera
     let eye = vec3(0.0, 2.0, 7.0);
