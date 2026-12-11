@@ -5,6 +5,7 @@ Varun Venkatesh · CS 116A Final Project (Project D)
 My Rust ray tracer extended with jittered supersampling, a rectangular area light (soft shadows), a thin-lens camera (depth of field) and motion blur.
 
 **Video:** : Linked on Canvas
+**Poster:** : Linked on Canvas
 
 ## Build and run
 
