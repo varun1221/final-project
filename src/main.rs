@@ -147,8 +147,10 @@ fn render_final_images() {
     // 6. after: hero, everything on
     save_image(&moving, eye, target, "renders/hero.png", 8, 0.2, focus);
 
-    // 7. bug: set EPS = 1e-6 in material.rs, comment out 1-6, uncomment this, run, then set EPS back to 1e-3
+    // 7. bug: set EPS = 1e-6 in material.rs
     // save_image(&plain, eye, target, "renders/bug_acne.png", 1, 0.0, focus);
+
+    // 8. motion blur: on vs off
     save_image(&moving, eye, target, "renders/motion_on.png", 4, 0.0, focus);
 }
 
