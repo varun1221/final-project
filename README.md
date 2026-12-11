@@ -7,7 +7,7 @@ My Rust ray tracer extended with jittered supersampling, a rectangular area ligh
 **Video:** : Linked on Canvas
 
 
-**Poster:** : Linked on Canvas
+**Poster:** : finalprojectposter2.pdf
 
 ## Build and run
 
