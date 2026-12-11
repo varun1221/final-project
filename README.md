@@ -19,7 +19,7 @@ cargo run --release
 
 This renders every image into `renders/` (about 1 minute on a MacBook Pro M3).
 
-To make the bug image `renders/bug_acne.png`: set `const EPS: f32 = 1e-6;` in `src/material.rs`, uncomment the `bug_acne.png` line in `render_final_images()` in `src/main.rs` (comment out the others), run `cargo run --release`, then set `EPS` back to `1e-3`.
+bug image: renders/bug_image.png
 
 ## Lectures it builds on
 
