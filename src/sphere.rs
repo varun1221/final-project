@@ -15,7 +15,7 @@ impl Sphere {
 }
 
 impl Shape for Sphere {                       
-    fn hit(&self, e: Vec3, d: Vec3, t_min: f32, t_max: f32) -> Option<Hit> {   
+    fn hit(&self, e: Vec3, d: Vec3, t_min: f32, t_max: f32, time: f32) -> Option<Hit> {   
         let center = self.transform.translate;    
         let ec = e - center;                      //nolonger self.c
         let a = d.dot(d);

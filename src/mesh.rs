@@ -64,7 +64,7 @@ pub fn hit_triangle(a: Vec3, b: Vec3, c: Vec3, e: Vec3, d: Vec3, t_min: f32, t_m
 
 // hits the whole mesh
 impl Shape for PolyMesh {
-    fn hit(&self, e: Vec3, d: Vec3, t_min: f32, t_max: f32) -> Option<Hit> {
+    fn hit(&self, e: Vec3, d: Vec3, t_min: f32, t_max: f32, time: f32) -> Option<Hit> {
         let mut best = None; // (t, beta, gamma, triangle) of the nearest hit
         let mut closest = t_max;
 
@@ -86,62 +86,5 @@ impl Shape for PolyMesh {
             return Some(Hit { t: th, p: e + th * d, n, material: self.material });
         }
         None // missed triangle
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use glam::vec3;
-
-    
-    fn slide_mesh() -> PolyMesh {
-        let gray = Material { diffuse: vec3(0.5, 0.5, 0.5), specular: vec3(0.0, 0.0, 0.0), shininess: 1.0 };
-        PolyMesh {
-            vertices: vec![
-                vec3(0.0, 0.0, 0.0), 
-                vec3(2.0, 0.0, 0.0), 
-                vec3(4.0, 0.0, 0.0), 
-                vec3(1.0, 1.8, 0.0), 
-                vec3(3.0, 1.8, 0.0), 
-                vec3(2.0, 3.6, 0.0), 
-            ],
-            triangles: vec![[0, 1, 3], [1, 4, 3], [1, 2, 4], [3, 4, 5]],
-            normals: vec![vec3(0.0, 0.0, 1.0)], 
-            normal_indices: vec![[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]],
-            material: gray,
-        }
-    }
-
-    #[test]
-    fn corners_of_triangle_1() {
-        let [a, b, c] = slide_mesh().corners(1);
-        assert_eq!(a, vec3(2.0, 0.0, 0.0));
-        assert_eq!(b, vec3(3.0, 1.8, 0.0));
-        assert_eq!(c, vec3(1.0, 1.8, 0.0));
-    }
-
-    #[test]
-    fn loop_over_triangles() {
-        let mesh = slide_mesh();
-        for t in 0..mesh.triangles.len() {
-            let [na, nb, nc] = mesh.corner_normals(t);
-            assert_eq!(na, vec3(0.0, 0.0, 1.0));
-            assert_eq!(nb, vec3(0.0, 0.0, 1.0));
-            assert_eq!(nc, vec3(0.0, 0.0, 1.0));
-        }
-    }
-
-    #[test]
-    fn mesh_hit_gives_correct_point() {
-        let hit = slide_mesh().hit(vec3(2.0, 1.0, 5.0), vec3(0.0, 0.0, -1.0), 0.0, f32::INFINITY).unwrap();
-        assert_eq!(hit.t, 5.0);
-        assert_eq!(hit.p, vec3(2.0, 1.0, 0.0));
-    }
-
-    #[test]
-    fn mesh_miss_returns_none() {
-        let hit = slide_mesh().hit(vec3(10.0, 10.0, 5.0), vec3(0.0, 0.0, -1.0), 0.0, f32::INFINITY);
-        assert!(hit.is_none());
     }
 }

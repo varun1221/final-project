@@ -27,8 +27,7 @@ impl Scene {
 
         for shape in &self.shapes {
             // only count hits closer
-            if let Some(hit) = shape.hit(ray.origin, ray.direction, 0.0, closest_t) {
-                closest_t = hit.t;
+            if let Some(hit) = shape.hit(ray.origin, ray.direction, 0.0, closest_t, ray.time) {                closest_t = hit.t;
                 closest = Some(hit);
             }
         }
@@ -39,7 +38,7 @@ impl Scene {
     // anything hit between t_min and t_max? (this is for shadows)
     pub fn any_hit(&self, ray: &Ray, t_min: f32, t_max: f32) -> bool {
         for shape in &self.shapes {
-            if shape.hit(ray.origin, ray.direction, t_min, t_max).is_some() {
+            if shape.hit(ray.origin, ray.direction, t_min, t_max, ray.time).is_some() {
                 return true; // stop at the first hit
             }
         }

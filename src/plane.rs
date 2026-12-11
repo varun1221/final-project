@@ -15,7 +15,7 @@ impl Plane {
 }
 
 impl Shape for Plane {
-    fn hit(&self, e: Vec3, d: Vec3, t_min: f32, t_max: f32) -> Option<Hit> {
+    fn hit(&self, e: Vec3, d: Vec3, t_min: f32, t_max: f32, time: f32) -> Option<Hit> {
         let a = self.transform.translate; // point on the plane
         let denom = d.dot(self.n);
         if denom.abs() < 1e-6 { return None; } // parallel

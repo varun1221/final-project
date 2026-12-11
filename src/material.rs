@@ -40,7 +40,8 @@ pub fn shade_pixel(hit: &Hit, ray: &Ray, scene: &Scene) -> Color {
                 let l = to_light / t_light;                
 
                 // shadow teest
-                let shadow_ray = Ray::new(hit.p, l);
+                let mut shadow_ray = Ray::new(hit.p, l);
+                shadow_ray.time = ray.time; // same moment as the camera ray
                 if scene.any_hit(&shadow_ray, EPS, t_light) {
                     continue;
                 }

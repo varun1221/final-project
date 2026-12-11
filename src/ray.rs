@@ -5,11 +5,12 @@ use std::fmt;
 pub struct Ray {
     pub origin: Vec3,
     pub direction: Vec3,
+    pub time: f32,
 }
 
 impl Ray {
     pub fn new(origin: Vec3, direction: Vec3) -> Self {
-        Ray { origin, direction }
+        Ray { origin, direction, time: 0.0 }
     }
 
     pub fn origin(&self) -> Vec3 {
@@ -28,6 +29,7 @@ impl Ray {
         Ray {
             origin: transform.transform_point3(self.origin),
             direction: transform.transform_vector3(self.direction),
+            time: self.time,
         }
     }
 }
